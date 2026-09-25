@@ -29,7 +29,7 @@ Input_files_CellPhoneDB_generation_mm <- function(
   matrixA <- matrixA[!is.na(matrixA)]
   
   ## add human symbols 
-  matrixB <- matrixA[idx, , drop = FALSE]
+  matrixB <- matrixA[genes, , drop = FALSE]
   rownames(matrixB) <- genes$HGNC.symbol
   
   ## collaps duplicated human symbols (mouse genes sharing a human ortholog) by summing --> happens rarely 

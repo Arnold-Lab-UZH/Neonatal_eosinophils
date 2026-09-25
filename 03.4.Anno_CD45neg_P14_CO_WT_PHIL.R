@@ -329,4 +329,24 @@ View(markers %>% group_by(cluster) %>% top_n(n =10, wt = avg_log2FC))
 
 ##### save objects
 saveRDS(obj, file.path(seurat_objects_dir,"Neo_P14_CD45neg_colon_WT_PHIL_anno.rds"))
+obj <- readRDS(file.path(seurat_objects_dir,"Neo_P14_CD45neg_colon_WT_PHIL_anno.rds"))
+
+##### check expression of TGFbR1and 2, and IL1R1 in stromal and epithelial populations 
+p <- DotPlot(obj, features = c("Tgfbr1","Tgfbr2","Il1r1"), dot.scale = 8, scale = TRUE, assay = "RNA",cols = c("white","darkred")) + 
+  theme(legend.title = element_text(size = 10), legend.text = element_text(size = 10)) + 
+  theme(title = element_text(size = 15))+ theme(axis.text = element_text(size = 10)) + theme(axis.text.x = element_text(angle = 90))  + 
+  scale_y_discrete(limits =c("TA","Enterocytes_Alpi_high","Enterocytes_Alpi_low", "Goblet","Reg4_secretory", "EECs","Glial","Endothelial",
+                             "Pericytes","SMCs","Stromal_Cd34" ,"Stromal_Pdgfra")) 
+ggsave(file.path(annotation_plots_dir,"DotPlot_CD45neg_Tgfbr1_Tgfbr2_Il1r1_expression.png"), width = 5, height = 5, plot = p)
+ggsave(file.path(annotation_plots_dir,"DotPlot_CD45neg_Tgfbr1_Tgfbr2_Il1r1_expression.svg"), width = 5, height = 5, plot = p)
+
+p <- FeaturePlot(obj, features = c("Tgfbr1")) + scale_color_gradientn( colours = c('grey', 'darkred'))
+ggsave(file.path(annotation_plots_dir,"Feature_plot_Tgfbr1.svg"), width = 5, height = 5, plot = p)
+
+p <- FeaturePlot(obj, features = c("Tgfbr2")) + scale_color_gradientn( colours = c('grey', 'darkred'))
+ggsave(file.path(annotation_plots_dir,"Feature_plot_Tgfbr2.svg"), width = 5, height = 5, plot = p)
+
+p <- FeaturePlot(obj, features = c("Il1r1")) + scale_color_gradientn( colours = c('grey', 'darkred'))
+ggsave(file.path(annotation_plots_dir,"Feature_plot_Il1r1.svg"), width = 5, height = 5, plot = p)
+
 

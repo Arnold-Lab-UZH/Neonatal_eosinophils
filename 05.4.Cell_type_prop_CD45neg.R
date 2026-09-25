@@ -39,5 +39,6 @@ ggsave(file.path(integration_eos_plots_dir,"cell_type_prop_CD45neg.svg"), width 
 cell_type_prop_stats(obj,"annotation","neo_P14_wt","neo_P14_phil","condition",1.2,
                      file.path(integration_eos_plots_dir,"cell_type_prop_CD45neg_neo_wt_philstat.svg"))
 
-
-
+obj$anno_cond <- paste0(obj$annotation, obj$condition)
+Idents(obj) <- "anno_cond"
+DotPlot(obj, features = "Marveld2")
