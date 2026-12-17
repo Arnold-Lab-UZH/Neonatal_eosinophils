@@ -1,4 +1,4 @@
-########## This code applies DGE analysis between adult and neo P14 CO and SI derived eosinophils ##########
+########## This code applies DGE analysis between adult and neo P14 CO derived eosinophils ##########
 
 ##### link to libraries and functions
 source("01.01.config.R")
@@ -15,9 +15,6 @@ Idents(obj) <- "condition"
 ### colon CO 
 DEG_to_csv_two_cond(obj,"NEO_P14_colon","adult_colon",FALSE,0.25,file.path(DEGs_tables_dir,"CO_eos_neoP14_vs_adult.csv"))
 
-### small intestine SI 
-DEG_to_csv_two_cond(obj,"NEO_P14_small_int","adult_small_int",FALSE,0.25,file.path(DEGs_tables_dir,"SI_eos_neoP14_vs_adult.csv"))
-
 ##### plot GOIs in volcano plot 
 ### CO
 goi <- c("Cxcl2","Ccnl1","Vegfa","Adora2a","Il1r2","Ccl3","Wnt11","Cd274","Plac8","Thbs1",
@@ -30,22 +27,9 @@ volcano_DGE_showing_goi(file.path( DEGs_tables_dir,"CO_eos_neoP14_vs_adult.csv")
                         c("pink","lightblue","gray50"),c(-0.1,0.1) ,c(-5,5),
                        file.path(DEGs_plots_dir,"CO_eos_neoP14_vs_adult_volcano.svg") )
 
-### SI
-goi <- c("Rara","Ier2","S100a10","Cd24a","Krt80","Tgfbi","Siglecg","Cd47","Csf1r","H2-D1",
-         "Il1a","Adamdec1","Il1b","Il16","Il1r2","Ccrl2","Ccl3","Cd80","Cxcl2","Csf2rb","Dusp6")
-
-volcano_DGE_showing_goi(file.path( DEGs_tables_dir,"SI_eos_neoP14_vs_adult.csv"),
-                        0.1,0.05,"neo_colon","adult_colon",goi,
-                        c("pink","lightblue","gray50"),c(-0.1,0.1) ,c(-5,5),
-                        file.path(DEGs_plots_dir,"SI_eos_neoP14_vs_adult_volcano.pdf") )
-
-##### plot GOIs in heatmap - plot average expression 
-### extract only CO and SI
-Idents(obj) <- "condition"
-obj <- subset(obj, idents = c("adult_colon","adult_small_int","NEO_P14_colon","NEO_P14_small_int"))
-
-### plot
-goi <- c("Siglecf","Lilra6","Clec12a","Siglece", "Cd300a","Cd300lb", # Inhibitory receptors (ITIM)
+##### plot heatmap 
+deg_df <- read.csv(file.path( DEGs_tables_dir,"CO_eos_neoP14_vs_adult.csv"))
+genes_of_interest <- c("Siglecf","Lilra6","Clec12a","Siglece", "Cd300a","Cd300lb", # Inhibitory receptors (ITIM)
                        "Thbs1","Alox5ap","Alox5","Alox15","Pla2g7", #enzymes
                        "Vegfa","Ccl9","Il1rl1","Osm", "Ccl6", "Il5","Csf2ra","Cxcl2","Ccl3",#chemokines/cytokines
                        "Ccr1","Fgfr1","Ccr3","Cxcr4", #receptors 
@@ -57,18 +41,58 @@ goi <- c("Siglecf","Lilra6","Clec12a","Siglece", "Cd300a","Cd300lb", # Inhibitor
                        "mt-Cytb","mt-Nd2","mt-Co1","mt-Nd5","mt-Nd1",#ATP synthesis 
                        "Arpc5","Arpc1b","Arpc2","Arpc4","Arpc3", #Actin dynamics
                        "Arf4","Rab2a","Rab11fip1","Arf1","Arf5" #Vesicular trafficking 
-         ) 
+) 
+gene_col <- "X"
+lfc_col <- "avg_log2FC"
+comparison_label <- "neo_vs_adult"
+padj_col <- "p_val_adj"
+value_limit <- 2
 
-heatmap_goi_coi(obj, "condition",goi,"RNA",c("ITIM", "Enzymes", "Chemo_Cyto", "Receptors", "MMPs",
-                                                     "Nfkb","MapK","metabolic","ATP","Actin","Vesicular", "Fcg"),
-                c(6,5,9,4,3,3,5,2,5,5,5,5),
-                c("#F4062E",  "#AE06F4", "#0F9EED","#06F406", "#F4D206","#F908A3", "#06F406","#F4D206","#F908A3","#06F406","#777575","#0808F9"),
-                c(ITIM="#F4062E", Enzymes= "#AE06F4", Chemo_Cyto= "#0F9EED", 
-                  Receptors="#06F406",MMPs= "#F4D206",Nfkb="#F908A3", MapK="#06F406",metabolic= "#F4D206",ATP="#F908A3",Actin="#06F406",
-                  Vesicular="#777575",Fcg="#0808F9"),F,F)
+## Keep genes of interest and enforce the requested row order.
+deg_df <- deg_df[match(genes_of_interest, deg_df[[gene_col]]), , drop = FALSE]
+deg_df <- deg_df[!is.na(deg_df[[gene_col]]), , drop = FALSE]
 
-##### plot Fcgr related genes in DotPlot 
-sub <- subset(obj, idents = c("NEO_P14_colon","adult_colon"))
-p <- DotPlot(sub, features = c("Fcgr1","Fcgr3","Fcgr4","Fcrla","Sdhc","Fcgr2b"), scale = FALSE,cols = c("white","darkred"), dot.scale = 20) 
-ggsave(file.path(DEGs_plots_dir,"Dotplot_fcgr_colon_adult_neo.svg"), width = 8, height = 5, plot = p)
+## One column = one comparison.
+mat <- matrix(deg_df[[lfc_col]],ncol = 1,dimnames = list(deg_df[[gene_col]], comparison_label))
 
+## Significance stars from adjusted p-values:
+## *** <= 0.001, ** <= 0.01, * <= 0.05.
+padj <- deg_df[[padj_col]]
+star <- rep("", nrow(deg_df))
+star[!is.na(padj) & padj <= 0.001] <- "***"
+star[!is.na(padj) & padj > 0.001 & padj <= 0.01] <- "**"
+star[!is.na(padj) & padj > 0.01 & padj <= 0.05] <- "*"
+
+## Symmetric colour scale around zero.
+if (is.null(value_limit)) {
+  value_limit <- max(abs(mat), na.rm = TRUE)
+  if (!is.finite(value_limit) || value_limit == 0) value_limit <- 1
+}
+col_fun <- circlize::colorRamp2(
+  c(-value_limit, 0, value_limit),
+  c("#3B54A5","white","#F78E1E")
+)
+
+ht <- ComplexHeatmap::Heatmap(
+  mat,
+  name = "avg log2FC",
+  col = col_fun,
+  na_col = "white",
+  rect_gp = grid::gpar(col = "grey85", lwd = 0.2),
+  cluster_rows = FALSE,
+  cluster_columns = FALSE,
+  row_names_gp = grid::gpar(fontsize = 7),
+  column_names_rot = 45,
+  column_names_gp = grid::gpar(fontsize = 9),
+  border = TRUE,
+  heatmap_legend_param = list(
+    title = "avg log2FC",
+    legend_height = grid::unit(4, "cm")
+  ),
+  cell_fun = function(j, i, x, y, width, height, fill) {
+    if (nzchar(star[i])) {
+      grid::grid.text(star[i], x, y, gp = grid::gpar(fontsize = 7))
+    }
+  }
+)
+ComplexHeatmap::draw(ht)

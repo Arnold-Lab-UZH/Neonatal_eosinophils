@@ -106,8 +106,8 @@ p <- DimPlot(integrated, group.by = "annotation",cols = c("#E81818","#10A069","#
 ggsave(file = file.path(integration_eos_plots_dir,"umap_annotated_CO_SI_neo_adult_LT.svg"), plot = p, width = 10, height = 6)
 
 p <- DimPlot(integrated, group.by = "condition",cols = c("#A39F9F","#A39F9F","#A39F9F", "#A39F9F","#870C27",
-                                                         "#240FF2","#A39F9F","#A39F9F"))
-ggsave(file = file.path(integration_eos_plots_dir,"umap_annotated_CO_SI_neo_adult_LT_neo_highlighted.svg"), plot = p, width = 10, height = 6)
+                                                         "#A39F9F","#A39F9F","#A39F9F"))
+ggsave(file = file.path(integration_eos_plots_dir,"umap_annotated_CO_neo_adult_LT_neo_highlighted.svg"), plot = p, width = 10, height = 6)
 
 p <- DimPlot(integrated, group.by = "annotation",split.by= "condition",cols = c("#E81818","#10A069","#E8E81A", "#E88A1A","#26DFED"))
 ggsave(file =file.path(integration_eos_plots_dir,"umap_annotated_CO_SI_neo_adult_LT_split.svg"), plot = p, width = 10, height = 6)

@@ -16,7 +16,7 @@ obj <- subset(obj, idents = "B_Eos_like")
 ##### DEG analysis 
 ### generate pseudobulks per sample 
 # type = CB/PB, condition = sample id, experiment = Exp1/Exp6
-pb <- AggregateExpression(obj, assays = "RNA", return.seurat = TRUE, group.by = c("type","condition"))
+pb <- AggregateExpression(obj, assays = "RNA", return.seurat = TRUE, group.by = c("type","condition","experiment"))
 
 counts <- GetAssayData(pb, assay = "RNA", layer = "counts")
 meta <- pb@meta.data
@@ -54,7 +54,7 @@ degs <- read.csv(file.path( DEGs_tables_dir,"DESeq2_CB_vs_PB.csv"))
 
 goi <- c("IL1RL1","TNFAIP3","IRF1", "NFKBIA","NFKB2","RELB","NFKBID","NFKBIB","MAP3K8", #Immune signaling
                        "THBS1","AREG","PLAUR","ADAM17",#Tissue remodeling
-                       "S100A8","CLEC12A","RNASE2", "MBP","CLC", #AMPs and granule proteins
+                       "S100A8","CLEC12A","RNASE2", "MBP","CLC","PRG2","PRG3", #AMPs and granule proteins
                        "CD69","CD63","SIGLEC8", #activation and secretory activity 
                        "CD58","CD53","HLA-B","CD55" #immune regulation 
 )

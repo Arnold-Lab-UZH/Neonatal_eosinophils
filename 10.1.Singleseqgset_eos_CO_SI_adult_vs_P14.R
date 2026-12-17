@@ -1,4 +1,4 @@
-######### This code applies singleseqgset analysis to investigate enriched and depleted GO terms between adult and neo P14 eos from the CO and SI ##########
+######### This code applies singleseqgset analysis to investigate enriched and depleted GO terms between adult and neo P14 eos from the CO  ##########
 
 ##### link to libraries and functions
 source("01.01.config.R")
@@ -9,13 +9,13 @@ source(file.path(base_dir, "01.09.Functions_GSEA_PROGENy_SCENIC.R"))
 ### load seurat objects 
 obj <- readRDS(file.path(seurat_objects_dir,"Neo_P14_adult_eos_CO_SI_LT.rds"))
 
-## extract only CO and SI 
+## extract only CO
 Idents(obj) <- "condition"
-obj <- subset(obj, idents = c("adult_colon","adult_small_int","NEO_P14_colon","NEO_P14_small_int"))
+obj <- subset(obj, idents = c("adult_colon","NEO_P14_colon"))
 
 ##### load gene sets 
 ### KEGG
-kegg <- msigdbr(species="Mus musculus",category="C2",subcategory = "KEGG")
+kegg <- msigdbr(species="Mus musculus",category="C2",subcategory = "CP:KEGG_MEDICUS")
 
 kegg.names <- unique(kegg$gs_name)
 
@@ -65,12 +65,12 @@ for (i in names(H.sets)) {
 all_sets <- c(H.sets, R.sets, bp.sets, kegg.sets)
 
 ##### run singleseqset 
-singleseqset_to_csv(obj,"condition","bonferroni", file.path(Signaling_pathways_tables_dir,"singleseqgset_CO_SI_adult_and_neoP14_bonf.csv"))
+singleseqset_to_csv(obj,"condition","bonferroni", file.path(Signaling_pathways_tables_dir,"singleseqset_all_eos_combined_only_colon_bonf_new.csv"))
 
 ##### plot GO terms of interest 
 ### Effector functions 
 ## all clusters combined 
-go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqgset_CO_SI_adult_and_neoP14_bonf.csv"))
+go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqset_all_eos_combined_only_colon_bonf_new.csv"))
 
 terms_oi <- c(#21 - Regulation of non-immune cell
   "GOBP_REGULATION_OF_ENDOTHELIAL_CELL_MIGRATION",
@@ -95,7 +95,6 @@ terms_oi <- c(#21 - Regulation of non-immune cell
   "GOBP_EPITHELIAL_CELL_PROLIFERATION",
   "GOBP_MESENCHYMAL_CELL_DEVELOPMENT", 
   #19 - ECM remodeling 
-  "REACTOME_CELL_EXTRACELLULAR_MATRIX_INTERACTIONS",
   "REACTOME_CELL_EXTRACELLULAR_MATRIX_INTERACTIONS",
   "GOBP_REGULATION_OF_EXTRACELLULAR_MATRIX_DISASSEMBLY",
   "REACTOME_LAMININ_INTERACTIONS",
@@ -247,13 +246,15 @@ terms_oi <- c(#21 - Regulation of non-immune cell
   "GOBP_HOMOPHILIC_CELL_ADHESION_VIA_PLASMA_MEMBRANE_ADHESION_MOLECULES"
 )
 
-terms <- go_terms[go_terms$X %in% terms_oi,]
-terms <-  terms[,c(1,6:9)]
+terms_oi_unique <- unique(terms_oi)
+idx <- match(terms_oi_unique, go_terms$X)
+terms <- go_terms[idx[!is.na(idx)], , drop = FALSE]
+
+# only extract signficant ones 
+terms <-  terms[,c(1,4,5)]
 rownames(terms) <- terms$X
 terms$X <- NULL
 terms_mtx <- as.matrix(terms)
-
-terms_mtx <- terms_mtx[terms_oi,c(1,3,2,4)]
 
 ComplexHeatmap::Heatmap(terms_mtx, name="z-score",
                         column_names_gp = grid::gpar(fontsize = 8),
@@ -261,8 +262,8 @@ ComplexHeatmap::Heatmap(terms_mtx, name="z-score",
                         column_dend_height = unit(0.6, "cm"), row_dend_width = unit(0.85, "cm"),
                         column_names_rot = 45,cluster_rows = FALSE, cluster_columns = FALSE,column_title = "GO terms")
 
-### Cellualr processes 
-go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqgset_CO_SI_adult_and_neoP14_bonf.csv"))
+### Cellular processes 
+go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqset_all_eos_combined_only_colon_bonf_new.csv"))
 
 terms_oi <- c(#37 - Action potential and ion transport 
   "GOBP_REGULATION_OF_SODIUM_ION_TRANSPORT",
@@ -317,9 +318,7 @@ terms_oi <- c(#37 - Action potential and ion transport
   "KEGG_CALCIUM_SIGNALING_PATHWAY",
   "GOBP_CALCIUM_DEPENDENT_CELL_CELL_ADHESION_VIA_PLASMA_MEMBRANE_CELL_ADHESION_MOLECULES",
   "GOBP_POSITIVE_REGULATION_OF_MITOCHONDRIAL_CALCIUM_ION_CONCENTRATION",
-  #7 - ROS and RNS generation 
-  "GOBP_NITRIC_OXIDE_MEDIATED_SIGNAL_TRANSDUCTION",
-  "GOBP_REGULATION_OF_NITRIC_OXIDE_MEDIATED_SIGNAL_TRANSDUCTION",
+  #5- ROS 
   "GOBP_RESPONSE_TO_OXYGEN_RADICAL",
   "GOBP_POSITIVE_REGULATION_OF_NITRIC_OXIDE_MEDIATED_SIGNAL_TRANSDUCTION",
   "GOBP_REGULATION_OF_SUPEROXIDE_METABOLIC_PROCESS",
@@ -380,13 +379,15 @@ terms_oi <- c(#37 - Action potential and ion transport
   "GOBP_DEVELOPMENTAL_CELL_GROWTH"
 )
 
-terms <- go_terms[go_terms$X %in% terms_oi,]
-terms <-  terms[,c(1,6:9)]
+terms_oi_unique <- unique(terms_oi)
+idx <- match(terms_oi_unique, go_terms$X)
+terms <- go_terms[idx[!is.na(idx)], , drop = FALSE]
+
+# only extract signficant ones 
+terms <-  terms[,c(1,4,5)]
 rownames(terms) <- terms$X
 terms$X <- NULL
 terms_mtx <- as.matrix(terms)
-
-terms_mtx <- terms_mtx[terms_oi,c(1,3,2,4)]
 
 ComplexHeatmap::Heatmap(terms_mtx, name="z-score",
                         column_names_gp = grid::gpar(fontsize = 8),
@@ -395,7 +396,7 @@ ComplexHeatmap::Heatmap(terms_mtx, name="z-score",
                         column_names_rot = 45,cluster_rows = FALSE, cluster_columns = FALSE,column_title = "GO terms")
 
 ### Activated pathways 
-go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqgset_CO_SI_adult_and_neoP14_bonf.csv"))
+go_terms <- read.csv(file.path(Signaling_pathways_tables_dir,"singleseqset_all_eos_combined_only_colon_bonf_new.csv"))
 
 terms_oi <- c(#2 - Mapk signaling 
   "REACTOME_NEGATIVE_FEEDBACK_REGULATION_OF_MAPK_PATHWAY",
@@ -415,13 +416,15 @@ terms_oi <- c(#2 - Mapk signaling
   "GOBP_RESPONSE_TO_PEPTIDOGLYCAN"
 )
 
-terms <- go_terms[go_terms$X %in% terms_oi,]
-terms <-  terms[,c(1,6:9)]
+terms_oi_unique <- unique(terms_oi)
+idx <- match(terms_oi_unique, go_terms$X)
+terms <- go_terms[idx[!is.na(idx)], , drop = FALSE]
+
+# only extract signficant ones 
+terms <-  terms[,c(1,4,5)]
 rownames(terms) <- terms$X
 terms$X <- NULL
 terms_mtx <- as.matrix(terms)
-
-terms_mtx <- terms_mtx[terms_oi,c(1,3,2,4)]
 
 ComplexHeatmap::Heatmap(terms_mtx, name="z-score",
                         column_names_gp = grid::gpar(fontsize = 8),

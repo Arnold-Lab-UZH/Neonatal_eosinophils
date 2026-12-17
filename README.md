@@ -24,7 +24,7 @@ Cell type proportional comparisons using the scProportionTest R package between 
 **6. BM derived precursors (GMP - granulocyte-monocyte progenitors and MPP - multipotent progenitors):**<br>
 Integration, annotation, DGE analysis and granule protein genes expression analysis of bone marrow progenitors from adults vs. neonates 
 
-**Pseudotime trajectory analysis between adult and neo P14 Il5-Tg BM, blood, CO and SI:**<br>
+**7.Pseudotime trajectory analysis between adult and neo P14 Il5-Tg BM, blood, CO and SI:**<br>
 Application of slingshot to infer pseudotime, and tradeSeq/condiment to analyse DEGs between age along the trajectory
 
 **8. DEG analysis between conditions:**<br>
@@ -33,8 +33,8 @@ Differential gene expression analysis between conditions and tissues across cell
 **9. Signature scores:**<br>
 Signature score calculation of FcgR-mediated phagocytosis, granulogenesis, ROS and Glycolytic activity scores between neo and adult, phil and wt, in eosinophils and other cell types 
 
-**10. Signalling pathway analyses between Il5-Tg CO and SI eos adult vs. Neo P14:**<br>
-Application of GSEA, PROGENy, SCENIC and CellPhoneDB between different conditions and cell types 
+**10. Signalling pathway analyses between Il5-Tg CO eos adult vs. Neo P14:**<br>
+Application of GSEA, SCENIC and CellPhoneDB between different conditions and cell types 
 
 **11. Comparison of gene expression in eos between conditions and datasets:**<br>
 Comparison of gene expression in terms of significant DEGs and average expression across different conditions 
@@ -44,3 +44,8 @@ Bulk-RNAseq DGE analysis of in-vitro differentiated eosinophils from neonates an
 
 **13.FACS data plotting:**<br>
 Plotting of FACS MFI and percentages acquired from eosinophils from adults and neonates across tissues
+
+**Folder 16SrRNA sequencing analysis:**<br>
+Contains preprocessing and analysis scripts for 16SrRNA data analysis done by Daniel Crepaz 
+
+

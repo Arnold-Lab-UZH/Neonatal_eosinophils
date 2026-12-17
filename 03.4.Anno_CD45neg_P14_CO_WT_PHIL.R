@@ -349,4 +349,55 @@ ggsave(file.path(annotation_plots_dir,"Feature_plot_Tgfbr2.svg"), width = 5, hei
 p <- FeaturePlot(obj, features = c("Il1r1")) + scale_color_gradientn( colours = c('grey', 'darkred'))
 ggsave(file.path(annotation_plots_dir,"Feature_plot_Il1r1.svg"), width = 5, height = 5, plot = p)
 
+##### check expression of goi 
+obj$anno_cond <- paste0(obj$annotation,"_",obj$condition)
+Idents(obj) <- "anno_cond"
+p <- DotPlot(obj, features = c("Il33","Bmp4","Wnt2","Wnt5a","Nog","Grem1","Rspo3","Col1a1","Mmp9","Fn1","Cldn4","Cldn7"), 
+             dot.scale = 8, scale = TRUE, assay = "RNA",cols = c("white","darkred")) + 
+  theme(legend.title = element_text(size = 10), legend.text = element_text(size = 10)) + 
+  theme(title = element_text(size = 15))+ theme(axis.text = element_text(size = 10)) + theme(axis.text.x = element_text(angle = 90))  + 
+  scale_y_discrete(limits =c("TA_neo_P14_wt","TA_neo_P14_phil", "Enterocytes_Alpi_high_neo_P14_wt","Enterocytes_Alpi_high_neo_P14_phil",
+                             "Enterocytes_Alpi_low_neo_P14_wt", "Enterocytes_Alpi_low_neo_P14_phil",  "Goblet_neo_P14_wt","Goblet_neo_P14_phil",
+                             "Reg4_secretory_neo_P14_wt","Reg4_secretory_neo_P14_phil", "EECs_neo_P14_wt", "EECs_neo_P14_phil",
+                             "Glial_neo_P14_wt","Glial_neo_P14_phil","Endothelial_neo_P14_wt","Endothelial_neo_P14_phil",
+                             "Pericytes_neo_P14_wt","Pericytes_neo_P14_phil","SMCs_neo_P14_wt","SMCs_neo_P14_phil",
+                             "Stromal_Cd34_neo_P14_wt" ,"Stromal_Cd34_neo_P14_phil" ,"Stromal_Pdgfra_neo_P14_wt","Stromal_Pdgfra_neo_P14_phil")) 
+ggsave(file.path(annotation_plots_dir,"DotPlot_all_cell_types_combined_expression.png"), width = 10, height = 8, plot = p)
+
+p <- DotPlot(obj, features = c("Il33","Bmp4","Wnt2","Wnt5a","Nog","Grem1","Rspo3","Mmp9"), 
+             dot.scale = 8, scale = TRUE, assay = "RNA",cols = c("white","darkred")) + 
+  theme(legend.title = element_text(size = 10), legend.text = element_text(size = 10)) + 
+  theme(title = element_text(size = 15))+ theme(axis.text = element_text(size = 10)) + theme(axis.text.x = element_text(angle = 90))  + 
+  scale_y_discrete(limits =c("TA_neo_P14_wt","TA_neo_P14_phil", "Enterocytes_Alpi_high_neo_P14_wt","Enterocytes_Alpi_high_neo_P14_phil",
+                             "Enterocytes_Alpi_low_neo_P14_wt", "Enterocytes_Alpi_low_neo_P14_phil",  "Goblet_neo_P14_wt","Goblet_neo_P14_phil",
+                             "Reg4_secretory_neo_P14_wt","Reg4_secretory_neo_P14_phil", "EECs_neo_P14_wt", "EECs_neo_P14_phil",
+                             "Glial_neo_P14_wt","Glial_neo_P14_phil","Endothelial_neo_P14_wt","Endothelial_neo_P14_phil",
+                             "Pericytes_neo_P14_wt","Pericytes_neo_P14_phil","SMCs_neo_P14_wt","SMCs_neo_P14_phil",
+                             "Stromal_Cd34_neo_P14_wt" ,"Stromal_Cd34_neo_P14_phil" ,"Stromal_Pdgfra_neo_P14_wt","Stromal_Pdgfra_neo_P14_phil")) 
+ggsave(file.path(annotation_plots_dir,"DotPlot_all_cell_types_combined_expression.png"), width = 8, height = 8, plot = p)
+
+cell_types <- c("TA","Enterocytes_Alpi_high","Enterocytes_Alpi_low", "Goblet","Reg4_secretory", "EECs","Glial","Endothelial",
+                "Pericytes","SMCs","Stromal_Cd34" ,"Stromal_Pdgfra")
+for(i in cell_types) {
+  Idents(obj) <- "annotation"
+  sub <- subset(obj, idents = i)
+  Idents(sub) <- "condition"
+  p <- DotPlot(sub, features = c("Il33","Bmp4","Wnt2","Wnt5a","Nog","Grem1","Rspo3","Col1a1","Mmp9","Fn1","Cldn4","Cldn7"), 
+               dot.scale = 8, scale = FALSE, assay = "RNA",cols = c("white","darkred")) + 
+    theme(legend.title = element_text(size = 10), legend.text = element_text(size = 10)) + ggtitle(i) +
+    theme(title = element_text(size = 15))+ theme(axis.text = element_text(size = 10)) + theme(axis.text.x = element_text(angle = 90)) 
+  ggsave(file.path(annotation_plots_dir,paste0(i, ".png")), width = 10, height = 5, plot = p)
+}
+
+Idents(obj) <- "annotation"
+sub <- subset(obj, idents = c("Stromal_Cd34","Stromal_Pdgfra"))
+sub$anno_cond <- paste0(sub$annotation,"_",sub$condition)
+Idents(sub) <- "anno_cond"
+p <- DotPlot(sub, features = c("Grem1","Nog","Rspo3","Bmp4"), 
+             dot.scale = 8, scale = FALSE, assay = "RNA",cols = c("white","darkred")) + 
+  theme(legend.title = element_text(size = 10), legend.text = element_text(size = 10)) + 
+  theme(title = element_text(size = 15))+ theme(axis.text = element_text(size = 10)) + theme(axis.text.x = element_text(angle = 90))  + 
+  scale_y_discrete(limits =c("Stromal_Cd34_neo_P14_wt" ,"Stromal_Cd34_neo_P14_phil" ,"Stromal_Pdgfra_neo_P14_wt","Stromal_Pdgfra_neo_P14_phil")) 
+ggsave(file.path(annotation_plots_dir,"DotPlot_stromal_pdgfra_cd34.png"), width = 8, height = 5, plot = p)
+
 
